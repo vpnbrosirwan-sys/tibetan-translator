@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="藏文譯經" />
+  <meta name="theme-color" content="##1a0a00" />
+  <title>藏文譯經 · Tibetan Translator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;600&family=Noto+Serif:ital,wght@0,400;0,500;1,400&family=Cinzel:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-dim: #7a6230;
+      --crimson: #8b1a1a;
+      --crimson-light: #b52a2a;
+      --deep: #0d0500;
+      --surface: #1a0c02;
+      --surface2: #251508;
+      --surface3: #2e1a0a;
+      --text: #f0e6d0;
+      --text-dim: #a08060;
+      --border: rgba(201,168,76,0.25);
+      --border-bright: rgba(201,168,76,0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--deep);
+      color: var(--text);
+      font-family: 'Noto Serif TC', 'Noto Serif', serif;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow-x: hidden;
+    }
+
+    /* Background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(139,26,26,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.08) 0%, transparent 60%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 2px,
+          rgba(201,168,76,0.015) 2px,
+          rgba(201,168,76,0.015) 4px
+        );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HEADER ── */
+    header {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 36px 20px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(139,26,26,0.12) 0%, transparent 100%);
+    }
+
+    .dharma-wheel {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 8px;
+      animation: slow-spin 30s linear infinite;
+    }
+
+    @keyframes slow-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(18px, 5vw, 26px);
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      text-shadow: 0 0 30px rgba(201,168,76,0.4);
+    }
+
+    header p {
+      font-size: 12px;
+      color: var(--text-dim);
+      letter-spacing: 0.2em;
+      margin-top: 4px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav button {
+      flex: 1;
+      padding: 14px 8px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-family: 'Noto Serif TC', serif;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.3s;
+      border-bottom: 2px solid transparent;
+      position: relative;
+    }
+
+    nav button.active {
+      color: var(--gold-light);
+      border-bottom-color: var(--gold);
+      background: linear-gradient(180deg, rgba(201,168,76,0.05) 0%, transparent 100%);
+    }
+
+    nav button:hover:not(.active) {
+      color: var(--text);
+    }
+
+    /* ── MAIN ── */
+    main {
+      position: relative;
+      z-index: 10;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 100px;
+    }
+
+    /* ── PANELS ── */
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.4s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: var(--surface2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--gold);
+      background: var(--surface3);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .upload-zone p {
+      color: var(--text-dim);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .upload-zone .hint {
+      font-size: 11px;
+      margin-top: 6px;
+      color: var(--gold-dim);
+      letter-spacing: 0.05em;
+    }
+
+    /* Preview */
+    #preview-container {
+      display: none;
+      margin-top: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      text-align: center;
+      background: var(--surface2);
+    }
+
+    #preview-img {
+      max-width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+    }
+
+    #preview-name {
+      padding: 8px;
+      font-size: 12px;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── PART SELECTOR ── */
+    .part-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .part-selector label {
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .part-selector select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 8px 12px;
+      font-family: 'Noto Serif TC', serif;
+      font-size: 13px;
+      cursor: pointer;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .part-selector select:focus { outline: none; border-color: var(--gold); }
+
+    .part-info {
+      font-size: 11px;
+      color: var(--gold-dim);
+      font-style: italic;
+    }
+
+    /* ── TRANSLATE BUTTON ── */
+    .btn-translate {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--crimson) 0%, #6b1212 100%);
+      border: 1px solid rgba(139,26,26,0.8);
+      border-radius: 10px;
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-translate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(201,168,76,0.1) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .btn-translate:hover:not(:disabled)::before { opacity: 1; }
+    .btn-translate:hover:not(:disabled) {
+      border-color: var(--gold-dim);
+      box-shadow: 0 4px 20px rgba(139,26,26,0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-translate:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ── LOADING ── */
+    .loading-state {
+      display: none;
+      text-align: center;
+      padding: 32px 20px;
+    }
+
+    .loading-state.active { display: block; }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid var(--surface3);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-state p {
+      color: var(--text-dim);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .loading-state .part-label {
+      color: var(--gold);
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    /* ── RESULTS ── */
+    #results-section { display: none; }
+    #results-section.active { display: block; }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      flex-wrap: gap;
+      gap: 10px;
+    }
+
+    .results-title {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+    }
+
+    .btn-copy, .btn-clear {
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'Noto Serif TC', serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-copy {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--gold-light);
+    }
+
+    .btn-copy:hover { border-color: var(--gold); background: var(--surface3); }
+
+    .btn-clear {
+      background: none;
+      border: 1px solid rgba(139,26,26,0.5);
+      color: var(--crimson-light);
+    }
+
+    .btn-clear:hover { border-color: var(--crimson-light); background: rgba(139,26,26,0.1); }
+
+    /* ── TRANSLATION TABLE ── */
+    .translation-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table.translation-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    table.translation-table thead th {
+      background: var(--surface3);
+      padding: 12px 16px;
+      text-align: left;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      font-weight: 400;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table.translation-table tbody tr {
+      border-bottom: 1px solid rgba(201,168,76,0.1);
+      transition: background 0.2s;
+    }
+
+    table.translation-table tbody tr:last-child { border-bottom: none; }
+    table.translation-table tbody tr:hover { background: rgba(201,168,76,0.04); }
+
+    table.translation-table td {
+      padding: 14px 16px;
+      vertical-align: top;
+      line-height: 1.7;
+    }
+
+    table.translation-table td:first-child {
+      color: var(--text-dim);
+      font-size: 13px;
+      border-right: 1px solid rgba(201,168,76,0.1);
+      width: 45%;
+      font-style: italic;
+    }
+
+    table.translation-table td:last-child {
+      color: var(--text);
+      font-size: 14px;
+      width: 55%;
+    }
+
+    /* Part badge */
+    .part-badge {
+      display: inline-block;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px;
+      color: var(--gold-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 12px;
+    }
+
+    /* ── SETTINGS ── */
+    .setting-row {
+      margin-bottom: 20px;
+    }
+
+    .setting-row label {
+      display: block;
+      font-size: 12px;
+      color: var(--gold-dim);
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .setting-row input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 12px 14px;
+      font-family: 'Noto Serif', monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      transition: border-color 0.2s;
+    }
+
+    .setting-row input:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .setting-row input::placeholder { color: var(--text-dim); opacity: 0.5; }
+
+    .setting-note {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, rgba(201,168,76,0.15) 0%, rgba(201,168,76,0.05) 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      color: var(--gold-light);
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 4px;
+    }
+
+    .btn-save:hover {
+      background: linear-gradient(135deg, rgba(201,168,76,0.25) 0%, rgba(201,168,76,0.1) 100%);
+      border-color: var(--gold);
+    }
+
+    .key-status {
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .key-status.ok {
+      background: rgba(50,120,50,0.15);
+      border: 1px solid rgba(50,200,50,0.3);
+      color: #7ecf7e;
+    }
+
+    .key-status.missing {
+      background: rgba(139,26,26,0.15);
+      border: 1px solid rgba(180,50,50,0.3);
+      color: #cf7e7e;
+    }
+
+    /* ── ERROR ── */
+    .error-box {
+      background: rgba(139,26,26,0.15);
+      border: 1px solid rgba(180,50,50,0.4);
+      border-radius: 8px;
+      padding: 14px 16px;
+      color: #cf7e7e;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .error-box.active { display: block; }
+
+    /* ── ABOUT ── */
+    .about-text {
+      color: var(--text-dim);
+      font-size: 14px;
+      line-height: 1.9;
+    }
+
+    .about-text strong { color: var(--gold-light); font-weight: 500; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface3);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-light);
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── NO API KEY OVERLAY ── */
+    #no-key-banner {
+      display: none;
+      background: rgba(139,26,26,0.12);
+      border: 1px solid rgba(139,26,26,0.4);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #cf7e7e;
+      text-align: center;
+    }
+
+    #no-key-banner.active { display: block; }
+
+    #no-key-banner a {
+      color: var(--gold-light);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Accumulated results */
+    .result-block { margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="dharma-wheel">☸</span>
+  <h1>藏文譯經</h1>
+  <p>TIBETAN · TRADITIONAL CHINESE TRANSLATOR</p>
+</header>
+
+<nav>
+  <button class="active" onclick="switchTab('translate')">譯經</button>
+  <button onclick="switchTab('results')">結果</button>
+  <button onclick="switchTab('settings')">設定</button>
+  <button onclick="switchTab('about')">說明</button>
+</nav>
+
+<main>
+
+  <!-- ── TRANSLATE PANEL ── -->
+  <div class="panel active" id="tab-translate">
+
+    <div id="no-key-banner" class="active">
+      尚未設定 API 金鑰。請前往 <a onclick="switchTab('settings')">設定</a> 頁面輸入您的 Gemini API 金鑰。
+    </div>
+
+    <div class="card">
+      <div class="card-title">上傳藏文圖片或文件</div>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="file-input" accept="image/*,.pdf,.txt" />
+        <span class="upload-icon">📜</span>
+        <p>點擊上傳圖片或文件<br/>截圖、相片、PDF 均可</p>
+        <p class="hint">支援 JPG · PNG · PDF · TXT</p>
+      </div>
+      <div id="preview-container">
+        <img id="preview-img" src="" alt="預覽" />
+        <div id="preview-name"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">翻譯段落</div>
+      <div class="part-selector">
+        <label>翻譯第</label>
+        <select id="part-select">
+          <option value="1">第 1 部分</option>
+          <option value="2">第 2 部分</option>
+          <option value="3">第 3 部分</option>
+          <option value="4">第 4 部分</option>
+          <option value="5">第 5 部分</option>
+          <option value="6">第 6 部分</option>
+          <option value="7">第 7 部分</option>
+          <option value="8">第 8 部分</option>
+        </select>
+        <label>（共</label>
+        <select id="total-parts-select">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="8">8</option>
+        </select>
+        <label>部分）</label>
+      </div>
+      <p class="part-info" style="margin-top:10px;">長文本請分部翻譯，每次點擊翻譯一部分，結果自動累積</p>
+    </div>
+
+    <button class="btn-translate" id="btn-translate" onclick="doTranslate()">
+      ☸ &nbsp; 開始翻譯
+    </button>
+
+    <div class="loading-state" id="loading">
+      <div class="spinner"></div>
+      <p class="part-label" id="loading-label">正在翻譯第 1 部分…</p>
+      <p>Gemini 正在處理中，請稍候</p>
+    </div>
+
+    <div class="error-box" id="error-box"></div>
+  </div>
+
+  <!-- ── RESULTS PANEL ── -->
+  <div class="panel" id="tab-results">
+    <div id="results-section">
+      <div class="results-header">
+        <span class="results-title">翻譯結果</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-copy" onclick="copyAll()">複製全部</button>
+          <button class="btn-clear" onclick="clearResults()">清除</button>
+        </div>
+      </div>
+      <div id="results-container"></div>
+    </div>
+    <div id="no-results" style="text-align:center;padding:60px 20px;color:var(--text-dim);font-size:14px;">
+      尚無翻譯結果<br/><span style="font-size:12px;color:var(--gold-dim);">請在「譯經」頁面上傳文件並開始翻譯</span>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS PANEL ── -->
+  <div class="panel" id="tab-settings">
+    <div class="card">
+      <div id="key-status-display" class="key-status missing">⚠ 尚未設定 API 金鑰</div>
+      <div class="card-title">Gemini API 金鑰</div>
+      <div class="setting-row">
+        <label>API Key</label>
+        <input type="password" id="api-key-input" placeholder="AIzaSy…" autocomplete="off" />
+        <p class="setting-note">金鑰僅儲存於本裝置瀏覽器，不會上傳至任何伺服器。<br/>如需取得金鑰，請前往 Google AI Studio → Get API Key。</p>
+      </div>
+      <button class="btn-save" onclick="saveKey()">儲存金鑰</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">模型設定</div>
+      <div class="setting-row">
+        <label>Gemini 模型</label>
+        <input type="text" id="model-input" value="gemini-3.1-pro-preview" />
+        <p class="setting-note">預設使用 gemini-3.1-pro-preview。如需更換，請直接修改此欄。</p>
+      </div>
+      <button class="btn-save" onclick="saveModel()">儲存模型設定</button>
+    </div>
+  </div>
+
+  <!-- ── ABOUT PANEL ── -->
+  <div class="panel" id="tab-about">
+    <div class="card">
+      <div class="card-title">關於此應用程式</div>
+      <p class="about-text">
+        本應用程式專為藏傳佛教學習而設，協助將<strong>藏文佛典</strong>翻譯為<strong>繁體中文</strong>，
+        以學術佛法講授語氣呈現，採逐字對照的雙語表格格式。
+      </p>
+      <hr class="divider" />
+      <p class="about-text">
+        <strong>使用方式：</strong><br/>
+        1. 前往「設定」，輸入您的 Gemini API 金鑰<br/>
+        2. 在「譯經」頁面上傳藏文圖片或截圖<br/>
+        3. 選擇翻譯部分（長文可分多部分翻譯）<br/>
+        4. 點擊「開始翻譯」<br/>
+        5. 在「結果」頁面查看雙語對照表
+      </p>
+      <hr class="divider" />
+      <p class="about-text">
+        <strong>翻譯規格：</strong><br/>
+        • 語言：藏文 → 繁體中文<br/>
+        • 風格：現代白話文，佛法講授語氣<br/>
+        • 格式：逐句雙語對照表格<br/>
+        • 模型：Gemini 3.1 Pro Preview（Temperature 0）
+      </p>
+      <hr class="divider" />
+      <p class="about-text" style="font-size:12px;color:var(--gold-dim);">
+        藏文譯經 · 為佛法學習而建
+      </p>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let uploadedFile = null;
+let uploadedFileBase64 = null;
+let uploadedFileType = null;
+let accumulatedResults = []; // { part, totalParts, rows: [{tibetan, chinese}] }
+
+// ── STORAGE ──
+function getKey() { return localStorage.getItem('gemini_api_key') || ''; }
+function getModel() { return localStorage.getItem('gemini_model') || 'gemini-3.1-pro-preview'; }
+
+function saveKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (!val) { showToast('請輸入 API 金鑰'); return; }
+  localStorage.setItem('gemini_api_key', val);
+  updateKeyStatus();
+  showToast('✓ 金鑰已儲存');
+}
+
+function saveModel() {
+  const val = document.getElementById('model-input').value.trim();
+  if (!val) return;
+  localStorage.setItem('gemini_model', val);
+  showToast('✓ 模型設定已儲存');
+}
+
+function updateKeyStatus() {
+  const key = getKey();
+  const statusEl = document.getElementById('key-status-display');
+  const banner = document.getElementById('no-key-banner');
+  if (key) {
+    statusEl.className = 'key-status ok';
+    statusEl.textContent = '✓ API 金鑰已設定';
+    banner.classList.remove('active');
+  } else {
+    statusEl.className = 'key-status missing';
+    statusEl.textContent = '⚠ 尚未設定 API 金鑰';
+    banner.classList.add('active');
+  }
+  // Pre-fill masked display
+  if (key) {
+    document.getElementById('api-key-input').placeholder = key.slice(0,8) + '••••••••••••';
+  }
+  document.getElementById('model-input').value = getModel();
+}
+
+// ── TABS ──
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const idx = ['translate','results','settings','about'].indexOf(name);
+  document.querySelectorAll('nav button')[idx].classList.add('active');
+}
+
+// ── FILE UPLOAD ──
+document.getElementById('file-input').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  handleFile(file);
+});
+
+const zone = document.getElementById('upload-zone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', e => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+
+function handleFile(file) {
+  uploadedFile = file;
+  uploadedFileType = file.type;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const dataUrl = e.target.result;
+    uploadedFileBase64 = dataUrl.split(',')[1];
+
+    // Show preview for images
+    const preview = document.getElementById('preview-container');
+    const img = document.getElementById('preview-img');
+    const name = document.getElementById('preview-name');
+
+    if (file.type.startsWith('image/')) {
+      img.src = dataUrl;
+      preview.style.display = 'block';
+    } else {
+      img.src = '';
+      preview.style.display = 'block';
+    }
+    name.textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+  };
+  reader.readAsDataURL(file);
+  hideError();
+}
+
+// ── TRANSLATE ──
+async function doTranslate() {
+  const key = getKey();
+  if (!key) {
+    showError('請先在「設定」頁面輸入 Gemini API 金鑰。');
+    return;
+  }
+  if (!uploadedFile) {
+    showError('請先上傳藏文圖片或文件。');
+    return;
+  }
+
+  const part = parseInt(document.getElementById('part-select').value);
+  const total = parseInt(document.getElementById('total-parts-select').value);
+  const model = getModel();
+
+  // UI states
+  document.getElementById('btn-translate').disabled = true;
+  document.getElementById('loading').classList.add('active');
+  document.getElementById('loading-label').textContent = `正在翻譯第 ${part} 部分（共 ${total} 部分）…`;
+  hideError();
+
+  try {
+    const rows = await callGemini(key, model, part, total);
+    storeResult(part, total, rows);
+    renderResults();
+    switchTab('results');
+    showToast(`✓ 第 ${part} 部分翻譯完成`);
+  } catch (err) {
+    showError('翻譯失敗：' + err.message);
+  } finally {
+    document.getElementById('btn-translate').disabled = false;
+    document.getElementById('loading').classList.remove('active');
+  }
+}
+
+async function callGemini(apiKey, model, part, total) {
+  const systemPrompt = `Task: Translate an attached Tibetan text image into Traditional Chinese for a Buddhist academic session.
+
+Language Pair:
+- Source: Tibetan
+- Target: Traditional Chinese
+
+Output Structure & Formatting:
+- Tabular format (JSON array of objects).
+- Each object has two fields: "tibetan" (source text segment) and "chinese" (Traditional Chinese translation).
+- Output ONLY valid JSON. No markdown, no code fences, no preamble.
+
+Translation Style & Tone Guidelines:
+1. Verbatim Translation: Translate every single word. No summaries and no omissions allowed.
+2. Tone: Adopt the voice of a lecturer on Buddhist teachings (academic/instructional).
+3. Target Language Style: Modern Vernacular Chinese (現代白話文).
+
+Execution:
+- This is Part ${part} of ${total} total parts.
+- Divide the visible text into approximately ${total} equal segments.
+- Translate ONLY Part ${part} now.
+- Output as JSON array only: [{"tibetan":"...","chinese":"..."},...]`;
+
+  let content;
+
+  if (uploadedFileType.startsWith('image/')) {
+    content = [
+      {
+        type: "image",
+        source: {
+          type: "base64",
+          media_type: uploadedFileType,
+          data: uploadedFileBase64
+        }
+      },
+      {
+        type: "text",
+        text: systemPrompt
+      }
+    ];
+  } else if (uploadedFileType === 'application/pdf') {
+    content = [
+      {
+        type: "text",
+        text: systemPrompt + "\n\nNote: A PDF file has been attached. Please read and translate the Tibetan text within it."
+      }
+    ];
+  } else {
+    // Plain text
+    const decoded = atob(uploadedFileBase64);
+    content = [
+      {
+        type: "text",
+        text: systemPrompt + "\n\nTibetan text to translate:\n\n" + decoded
+      }
+    ];
+  }
+
+  const body = {
+    model: model,
+    max_tokens: 8192,
+    temperature: 0,
+    thinking: { type: "enabled", budget_tokens: 5000 },
+    messages: [{ role: "user", content: content }]
+  };
+
+  // Use Gemini REST API
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+  const geminiBody = {
+    contents: [{
+      parts: buildGeminiParts(content)
+    }],
+    generationConfig: {
+      temperature: 0,
+      maxOutputTokens: 8192
+    },
+    systemInstruction: {
+      parts: [{ text: "You are an expert Tibetan Buddhist scholar and translator. You translate Tibetan sacred texts into Traditional Chinese with academic precision." }]
+    }
+  };
+
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(geminiBody)
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    let errMsg = `API 錯誤 ${resp.status}`;
+    try {
+      const errJson = JSON.parse(errText);
+      errMsg = errJson.error?.message || errMsg;
+    } catch(e) {}
+    throw new Error(errMsg);
+  }
+
+  const data = await resp.json();
+  const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+  // Parse JSON from response
+  return parseTranslationJSON(rawText);
+}
+
+function buildGeminiParts(content) {
+  return content.map(item => {
+    if (item.type === 'text') return { text: item.text };
+    if (item.type === 'image') return {
+      inlineData: {
+        mimeType: item.source.media_type,
+        data: item.source.data
+      }
+    };
+    return { text: '' };
+  });
+}
+
+function parseTranslationJSON(raw) {
+  // Clean up response
+  let cleaned = raw.trim();
+  // Remove markdown code fences if present
+  cleaned = cleaned.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '');
+  cleaned = cleaned.trim();
+
+  try {
+    const arr = JSON.parse(cleaned);
+    if (Array.isArray(arr)) return arr;
+  } catch(e) {}
+
+  // Fallback: try to extract JSON array
+  const match = cleaned.match(/\[[\s\S]*\]/);
+  if (match) {
+    try {
+      const arr = JSON.parse(match[0]);
+      if (Array.isArray(arr)) return arr;
+    } catch(e) {}
+  }
+
+  // Last fallback: return as single row
+  return [{ tibetan: '（原文）', chinese: cleaned }];
+}
+
+// ── RESULTS MANAGEMENT ──
+function storeResult(part, total, rows) {
+  // Replace if same part already exists
+  const idx = accumulatedResults.findIndex(r => r.part === part);
+  if (idx >= 0) {
+    accumulatedResults[idx] = { part, total, rows };
+  } else {
+    accumulatedResults.push({ part, total, rows });
+    accumulatedResults.sort((a, b) => a.part - b.part);
+  }
+}
+
+function renderResults() {
+  const container = document.getElementById('results-container');
+  const section = document.getElementById('results-section');
+  const noResults = document.getElementById('no-results');
+
+  if (accumulatedResults.length === 0) {
+    section.style.display = 'none';
+    noResults.style.display = 'block';
+    return;
+  }
+
+  section.style.display = 'block';
+  noResults.style.display = 'none';
+  container.innerHTML = '';
+
+  accumulatedResults.forEach(result => {
+    const block = document.createElement('div');
+    block.className = 'result-block';
+
+    const badge = document.createElement('div');
+    badge.className = 'part-badge';
+    badge.textContent = `第 ${result.part} 部分 / 共 ${result.total} 部分`;
+    block.appendChild(badge);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'translation-table-wrap';
+
+    const table = document.createElement('table');
+    table.className = 'translation-table';
+    table.innerHTML = `<thead><tr><th>藏文原文</th><th>繁體中文譯文</th></tr></thead><tbody></tbody>`;
+
+    const tbody = table.querySelector('tbody');
+    result.rows.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(row.tibetan || '')}</td><td>${escapeHtml(row.chinese || '')}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    wrap.appendChild(table);
+    block.appendChild(wrap);
+    container.appendChild(block);
+  });
+}
+
+function clearResults() {
+  accumulatedResults = [];
+  renderResults();
+  showToast('已清除所有結果');
+}
+
+function copyAll() {
+  let text = '';
+  accumulatedResults.forEach(result => {
+    text += `=== 第 ${result.part} 部分 ===\n`;
+    result.rows.forEach(row => {
+      text += `【藏文】${row.tibetan}\n【中文】${row.chinese}\n\n`;
+    });
+  });
+
+  navigator.clipboard.writeText(text).then(() => {
+    showToast('✓ 已複製到剪貼簿');
+  }).catch(() => {
+    showToast('複製失敗，請手動選取');
+  });
+}
+
+// ── HELPERS ──
+function escapeHtml(str) {
+  return str
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-box');
+  el.textContent = msg;
+  el.classList.add('active');
+}
+
+function hideError() {
+  document.getElementById('error-box').classList.remove('active');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── INIT ──
+updateKeyStatus();
+renderResults();
+</script>
+</body>
+</html>
